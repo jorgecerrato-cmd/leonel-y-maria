@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de invitaciones · Leonel &amp; María</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
+<style>
+:root{--papel:#fbfaf7;--tinta:#2f3a4d;--azul:#4f6e9f;--oliva:#6b7a4f;--linea:#d9dfea}
+*{box-sizing:border-box;margin:0}
+body{background:var(--papel);color:var(--tinta);font:18px/1.5 "Cormorant Garamond",Georgia,serif;padding:28px 18px 60px}
+main{max-width:460px;margin:0 auto}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:52px;text-align:center;line-height:1.1}
+.sub{text-align:center;margin:4px 0 26px;font-size:17px}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:20px;box-shadow:0 10px 30px -20px rgba(0,0,0,.25)}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--linea);border-radius:10px;background:var(--papel);color:var(--tinta)}
+input:focus{outline:2px solid var(--azul);border-color:transparent}
+.cupos{display:flex;align-items:center;gap:10px}
+.cupos button{width:48px;height:48px;flex:none;border-radius:10px;border:1px solid var(--linea);background:var(--papel);font-size:24px;color:var(--tinta);cursor:pointer}
+.cupos input{text-align:center}
+.btn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;font:600 17px "Cormorant Garamond",serif;letter-spacing:.05em;color:#fff;background:var(--azul);cursor:pointer;text-align:center;text-decoration:none}
+.btn.wa{background:#25a35a}
+.btn.sec{background:#fff;color:var(--tinta);border:1px solid var(--linea)}
+#resultado{display:none;margin-top:18px}
+#link{word-break:break-all;background:var(--papel);border:1px dashed var(--linea);border-radius:10px;padding:12px;font-size:15px;font-family:system-ui,sans-serif}
+#aviso{text-align:center;font-size:15px;color:var(--oliva);height:20px;margin-top:6px}
+h2{font-size:22px;margin:30px 0 10px}
+#historial{list-style:none;padding:0}
+#historial li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:17px}
+#historial button{flex:none;border:1px solid var(--linea);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:15px;cursor:pointer}
+.vacio{color:#7a8496;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Leonel &amp; María</h1>
+  <p class="sub">Escribe el nombre del invitado y sus cupos para crear su invitación personal.</p>
+
+  <div class="tarjeta">
+    <label for="nombre">Nombre del invitado o familia</label>
+    <input id="nombre" placeholder="Ej: Familia Pérez" autocomplete="off">
+
+    <label for="cupos">Cupos reservados</label>
+    <div class="cupos">
+      <button type="button" id="menos" aria-label="Quitar un cupo">−</button>
+      <input id="cupos" type="number" min="1" max="20" value="2" inputmode="numeric">
+      <button type="button" id="mas" aria-label="Agregar un cupo">+</button>
+    </div>
+
+    <button class="btn" id="generar">Crear invitación</button>
+
+    <div id="resultado">
+      <div id="link"></div>
+      <a class="btn wa" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="btn sec" id="copiar">Copiar link</button>
+      <button class="btn sec" id="ver">Ver cómo se ve</button>
+      <div id="aviso"></div>
+    </div>
+  </div>
+
+  <h2>Invitaciones creadas</h2>
+  <ul id="historial"></ul>
+</main>
+
+<script>
+{
+  // Dirección de la invitación (misma carpeta que esta página)
+  const BASE = new URL("./", location.href).href;
+  const $ = id => document.getElementById(id);
+  let actual = null;
+
+  const crearLink = (n, c) => BASE + "?n=" + encodeURIComponent(n) + "&c=" + c;
+  const mensaje = (n, c, link) =>
+    "¡Hola " + n + "! 💍 Con mucho cariño los invitamos a nuestra boda. " +
+    "Hemos reservado " + c + (c === 1 ? " cupo" : " cupos") + " para ustedes. " +
+    "Abran su invitación aquí: " + link + "\n\nLeonel & María";
+
+  function leerHistorial(){ try { return JSON.parse(localStorage.getItem("invitaciones_lm") || "[]"); } catch(e){ return []; } }
+  function guardarHistorial(h){ try { localStorage.setItem("invitaciones_lm", JSON.stringify(h)); } catch(e){} }
+
+  function pintarHistorial(){
+    const h = leerHistorial(), ul = $("historial");
+    ul.innerHTML = "";
+    if (!h.length) { ul.innerHTML = '<li class="vacio">Aún no has creado invitaciones en este celular.</li>'; return; }
+    h.slice().reverse().forEach(it => {
+      const li = document.createElement("li");
+      const t = document.createElement("span");
+      t.textContent = it.n + " · " + it.c + (it.c === 1 ? " cupo" : " cupos");
+      const b = document.createElement("button");
+      b.textContent = "Abrir";
+      b.onclick = () => { $("nombre").value = it.n; $("cupos").value = it.c; generar(); };
+      li.append(t, b); ul.append(li);
+    });
+  }
+
+  function generar(){
+    const n = $("nombre").value.trim();
+    let c = parseInt($("cupos").value, 10);
+    if (!n) { $("nombre").focus(); return; }
+    if (!(c > 0)) c = 1;
+    $("cupos").value = c;
+    const link = crearLink(n, c);
+    actual = { n, c, link };
+    $("link").textContent = link;
+    $("enviar").href = "https://wa.me/?text=" + encodeURIComponent(mensaje(n, c, link));
+    $("resultado").style.display = "block";
+    $("aviso").textContent = "";
+    const h = leerHistorial().filter(x => x.n.toLowerCase() !== n.toLowerCase());
+    h.push({ n, c }); guardarHistorial(h); pintarHistorial();
+  }
+
+  $("generar").onclick = generar;
+  $("nombre").addEventListener("keydown", e => { if (e.key === "Enter") generar(); });
+  $("menos").onclick = () => { $("cupos").value = Math.max(1, (parseInt($("cupos").value,10)||1) - 1); };
+  $("mas").onclick = () => { $("cupos").value = Math.min(20, (parseInt($("cupos").value,10)||0) + 1); };
+  $("copiar").onclick = async () => {
+    if (!actual) return;
+    try { await navigator.clipboard.writeText(actual.link); $("aviso").textContent = "Link copiado ✓"; }
+    catch(e){ $("aviso").textContent = "Mantén presionado el link para copiarlo"; }
+  };
+  $("ver").onclick = () => { if (actual) location.href = actual.link; };
+  pintarHistorial();
+}
+</script>
+</body>
+</html>

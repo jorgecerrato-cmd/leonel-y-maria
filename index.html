@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leonel &amp; María · Invitación</title>
+<meta name="claude:search" content="Invitación de boda digital con un sobre azul y sello de cera que se abre al tocarlo y empieza a sonar música. Muestra el nombre del invitado y sus cupos reservados, cuenta regresiva, ceremonia, recepción, código de vestimenta y botones para confirmar asistencia por WhatsApp.">
+<meta name="description" content="¡Nos casamos! Sábado 30 de enero de 2027">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
+<style>
+/* ============================================================
+   CONFIGURACIÓN RÁPIDA (Jorge: aquí cambias los datos)
+   - Link del sitio de Canva: ver CANVA_URL en el script de abajo
+   - Personalizar por invitado:  index.html?n=Familia%20Pérez&c=4
+   ============================================================ */
+:root{
+  --papel:#fbfaf7;
+  --tinta:#2f3a4d;
+  --azul:#6f8fc0;
+  --azul-osc:#4f6e9f;
+  --oliva:#6b7a4f;
+  --oro:#d9c79f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:"Cormorant Garamond",Georgia,serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.script{font-family:"Great Vibes",cursive;font-weight:400}
+
+/* ---------- PORTADA (SOBRE ABIERTO CON FOTO) ---------- */
+#portada{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 15% 25%,rgba(111,143,192,.13),transparent 55%),
+    radial-gradient(ellipse at 85% 85%,rgba(107,122,79,.10),transparent 55%),
+    var(--papel);
+  transition:opacity 1s ease .9s, visibility 0s linear 1.9s;
+  overflow:hidden;
+}
+#portada.fuera{opacity:0;visibility:hidden}
+.nombres{font-size:clamp(46px,13vw,76px);line-height:1;text-align:center;color:var(--tinta);transition:opacity .5s}
+.nombres span{font-size:.6em;margin:0 .08em;color:var(--azul-osc)}
+#portada.abriendo .nombres,#portada.abriendo .pista,#portada.abriendo .invitado{opacity:0}
+
+.sobre-wrap{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-top:clamp(100px,30vw,135px)}
+.sobre{
+  position:relative;width:min(80vw,340px);aspect-ratio:1.4;
+  transition:transform .9s cubic-bezier(.3,.7,.2,1);
+}
+.sobre-wrap:hover .sobre{transform:translateY(-3px)}
+/* fondo interior del sobre */
+.sobre .fondo{position:absolute;inset:0;border-radius:6px;background:linear-gradient(180deg,#5a79aa,#4a6795);box-shadow:0 26px 40px -20px rgba(47,58,77,.6)}
+/* solapa abierta hacia arriba */
+.sobre .solapa{
+  position:absolute;left:0;right:0;bottom:99%;height:48%;
+  background:linear-gradient(0deg,#5d7db0,#7d9bcb);
+  clip-path:polygon(0 100%,50% 0,100% 100%);
+}
+.sobre .solapa::after{ /* forro interior claro */
+  content:"";position:absolute;inset:10% 9% 0;
+  background:#f3efe6;clip-path:polygon(0 100%,50% 0,100% 100%);opacity:.9;
+}
+/* foto tipo polaroid */
+.polaroid{
+  position:absolute;left:50%;top:-30%;width:58%;
+  transform:translateX(-50%) rotate(-3deg);
+  background:#fff;padding:5% 5% 13%;
+  box-shadow:0 6px 14px rgba(0,0,0,.25);
+  z-index:1;
+  transition:transform 1.1s cubic-bezier(.3,.7,.2,1) .2s;
+}
+.polaroid img{display:block;width:100%;aspect-ratio:1.1;object-fit:cover}
+/* bolsillo frontal */
+.sobre .frente{
+  position:absolute;inset:0;z-index:2;border-radius:6px;
+  background:
+    linear-gradient(to top right,transparent 49.6%,rgba(255,255,255,.16) 50%,transparent 50.5%) left bottom/50% 100% no-repeat,
+    linear-gradient(to top left,transparent 49.6%,rgba(255,255,255,.16) 50%,transparent 50.5%) right bottom/50% 100% no-repeat,
+    linear-gradient(160deg,#7090c2,#55749f);
+  clip-path:polygon(0 0,50% 50%,100% 0,100% 100%,0 100%);
+}
+.fecha-sobre{
+  position:absolute;left:0;right:0;bottom:12%;z-index:3;text-align:center;
+  font-size:clamp(16px,4.6vw,20px);letter-spacing:.28em;color:#f4f6fb;
+}
+.sello{
+  position:absolute;left:50%;top:50%;z-index:4;
+  width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff6dc,var(--oro) 50%,#ad9663);
+  box-shadow:0 4px 8px rgba(0,0,0,.35),inset 0 0 0 5px rgba(255,255,255,.25),inset 0 0 0 7px rgba(140,120,80,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Great Vibes",cursive;font-size:27px;color:#7d6a45;
+  transition:transform .5s ease, opacity .4s ease;
+  animation:latido 2.2s ease-in-out infinite;
+}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* flores (se funden con el papel) */
+.flor{position:absolute;z-index:5;pointer-events:none}
+.flor.f1{width:36%;left:-15%;bottom:-18%;transform:rotate(-12deg)}
+.flor.f2{width:30%;right:-12%;top:-8%;transform:rotate(8deg)}
+/* pista */
+.pista{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;color:var(--tinta);transition:opacity .4s;margin-top:4px}
+.pista svg{width:16px;height:30px;stroke:var(--tinta);fill:none;stroke-width:1.4;animation:baja 1.6s ease-in-out infinite}
+@keyframes baja{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* estado abierto */
+.abierto .sello{animation:none;transform:scale(.3);opacity:0}
+.abierto .polaroid{transform:translateX(-50%) translateY(-55%) rotate(0) scale(1.12)}
+.abierto .sobre{transform:translateY(40%) scale(.92)}
+
+.invitado{text-align:center;max-width:340px;transition:opacity .4s}
+.invitado .quien{font-size:clamp(34px,9vw,46px);color:var(--tinta);line-height:1.1}
+.invitado .cupos{margin-top:6px;font-size:15px;letter-spacing:.06em}
+.invitado .cupos b{font-weight:600;color:var(--azul-osc)}
+
+/* ---------- BOTÓN MÚSICA ---------- */
+#musica{
+  position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;
+  width:48px;height:48px;border-radius:50%;border:none;
+  background:var(--oliva);color:#fff;font-size:20px;
+  box-shadow:0 6px 14px rgba(0,0,0,.25);cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+}
+#musica.visible{display:flex}
+#musica.sonando{animation:gira 6s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* ---------- INVITACIÓN ---------- */
+#invitacion{opacity:0;transition:opacity 1.2s ease}
+#invitacion.visible{opacity:1}
+#canva{display:none;width:100%;height:100vh;height:100dvh;border:0}
+.seccion{max-width:520px;margin:0 auto;padding:56px 28px;text-align:center}
+.seccion + .seccion{border-top:1px solid rgba(111,143,192,.2)}
+.etiqueta{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--azul-osc);margin-bottom:14px}
+.cita{font-style:italic;font-size:18px;line-height:1.5}
+.cita cite{display:block;margin-top:8px;font-style:normal;font-size:14px;letter-spacing:.15em;color:var(--azul-osc)}
+.grande{font-size:clamp(56px,16vw,84px);line-height:1;color:var(--tinta)}
+.texto{font-size:19px;line-height:1.55}
+.fecha{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px;font-size:14px;letter-spacing:.25em;text-transform:uppercase}
+.fecha .dia{font-size:58px;letter-spacing:0;color:var(--azul-osc);line-height:1;border-left:1px solid var(--azul);border-right:1px solid var(--azul);padding:0 18px}
+.cuenta{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.cuenta div{min-width:64px}
+.cuenta b{display:block;font-size:40px;font-weight:600;color:var(--tinta);font-variant-numeric:tabular-nums}
+.cuenta span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--azul-osc)}
+.evento h3{font-size:30px;font-weight:600;margin:6px 0}
+.evento .hora{font-size:20px;color:var(--azul-osc)}
+.evento p{font-size:17px;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 18px}
+.btn{
+  display:inline-block;padding:11px 26px;border-radius:999px;
+  background:var(--oliva);color:#fff;text-decoration:none;
+  font-size:14px;letter-spacing:.18em;text-transform:uppercase;
+  box-shadow:0 4px 10px rgba(107,122,79,.35);
+}
+.btn.azul{background:var(--azul-osc);box-shadow:0 4px 10px rgba(79,110,159,.35)}
+.botones{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:20px}
+.foto-int{width:100%;max-width:400px;border-radius:4px;box-shadow:0 10px 24px -12px rgba(0,0,0,.4)}
+.firma{font-size:clamp(48px,13vw,70px);color:var(--azul-osc);padding-bottom:40px}
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<section id="portada">
+  <h1 class="nombres script">Leonel <span>&amp;</span> María</h1>
+
+  <div class="sobre-wrap" id="abrir" role="button" aria-label="Abrir invitación" tabindex="0">
+    <div class="sobre">
+      <div class="solapa"></div>
+      <div class="fondo"></div>
+      <div class="polaroid"><img src="foto.jpg" alt="Leonel y María"></div>
+      <div class="frente"></div>
+      <div class="fecha-sobre">30 · 01 · 2027</div>
+      <div class="sello">L&amp;M</div>
+      <img class="flor f1" src="flores1.png" alt="">
+      <img class="flor f2" src="flores2.png" alt="">
+    </div>
+  </div>
+
+  <div class="pista">
+    <svg viewBox="0 0 16 30"><path d="M8 1v26M2 21l6 7 6-7"/></svg>
+    Toca el sobre para ver tu invitación
+  </div>
+
+  <div class="invitado">
+    <div class="quien script" id="quien">Querido invitado</div>
+    <div class="cupos" id="cupos"></div>
+  </div>
+</section>
+
+<button id="musica" aria-label="Pausar o reproducir música">♪</button>
+<audio id="cancion" src="cancion.mp3" preload="auto" loop></audio>
+
+<!-- ================= INVITACIÓN ================= -->
+<main id="invitacion">
+  <!-- Si se pone el link del sitio de Canva, se muestra aquí -->
+  <iframe id="canva" title="Invitación" allowfullscreen></iframe>
+
+  <!-- Versión propia (se usa mientras no haya link de Canva) -->
+  <div id="propia">
+    <section class="seccion">
+      <p class="cita">“Si uno está solo, lo pueden atacar; pero acompañado, podrá resistir, y si el hilo es triple, no se cortará fácilmente”<cite>Eclesiastés 4:12</cite></p>
+    </section>
+
+    <section class="seccion">
+      <p class="etiqueta">Con nuestro amor y la bendición de Dios</p>
+      <h2 class="grande script">Leonel &amp; María</h2>
+      <p class="texto" style="margin-top:18px">Tenemos el honor de invitarte a celebrar nuestra unión en matrimonio</p>
+      <div class="fecha"><span>Sábado</span><span class="dia">30</span><span>Enero<br>2027</span></div>
+    </section>
+
+    <section class="seccion">
+      <p class="etiqueta">Faltan</p>
+      <div class="cuenta">
+        <div><b id="d">0</b><span>días</span></div>
+        <div><b id="h">0</b><span>horas</span></div>
+        <div><b id="m">0</b><span>min</span></div>
+        <div><b id="s">0</b><span>seg</span></div>
+      </div>
+      <div class="botones"><a class="btn azul" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Boda%20Leonel%20y%20Mar%C3%ADa&amp;dates=20270130T220000Z/20270131T060000Z&amp;location=Parroquia%20Nuestra%20Se%C3%B1ora%20del%20Rosario%2C%20Sabana%20Grande&amp;ctz=America/Tegucigalpa">Añadir al calendario</a></div>
+    </section>
+
+    <section class="seccion">
+      <img class="foto-int" src="foto2.jpg" alt="Leonel y María">
+    </section>
+
+    <section class="seccion evento">
+      <p class="etiqueta">Ceremonia</p>
+      <div class="hora">4:00 pm</div>
+      <p>Parroquia Nuestra Señora del Rosario<br>(Sabana Grande)</p>
+      <a class="btn" target="_blank" rel="noopener" href="https://google.com/maps?q=13.808396339416504,-87.25988006591797&z=17&hl=es">Ver ubicación</a>
+    </section>
+
+    <section class="seccion evento">
+      <p class="etiqueta">Recepción</p>
+      <div class="hora">7:00 pm</div>
+      <p>Finca Santa Trinidad</p>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=13.8568296,-87.23069&z=17&hl=es">Ver ubicación</a>
+    </section>
+
+    <section class="seccion">
+      <p class="etiqueta">Código de vestimenta</p>
+      <h3 class="script" style="font-size:44px;font-weight:400">Formal</h3>
+      <p class="texto">Damas: vestido largo (no blanco)<br>Caballeros: traje formal</p>
+    </section>
+
+    <section class="seccion">
+      <p class="etiqueta">Sugerencia de regalos</p>
+      <p class="texto">El mejor regalo es tu presencia, pero si deseas tener un detalle con nosotros, les dejamos esta opción:</p>
+      <h3 class="script" style="font-size:40px;font-weight:400;margin-top:10px;color:var(--azul-osc)">Lluvia de sobres</h3>
+    </section>
+
+    <section class="seccion">
+      <p class="etiqueta">Confirmar asistencia</p>
+      <p class="texto">Agradecemos que confirmes tu asistencia antes del 30 de diciembre del 2026</p>
+      <div class="botones">
+        <a class="btn" id="wa1" target="_blank" rel="noopener">Confirmar · 8975-4756</a>
+        <a class="btn azul" id="wa2" target="_blank" rel="noopener">Confirmar · 9739-6564</a>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <p class="texto">Esperamos contar con tu presencia</p>
+      <div class="firma script">¡Muchas gracias!</div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ===== CONFIGURACIÓN ===== */
+// Pega aquí el link del sitio publicado de Canva (ej: "https://leonelymaria.my.canva.site/").
+// Si se deja vacío, se usa la invitación propia de esta página.
+const CANVA_URL = "";
+const FECHA_BODA = new Date("2027-01-30T16:00:00-06:00");
+const TELEFONOS = { wa1: "50489754756", wa2: "50497396564" };
+
+/* ===== Datos del invitado desde el link ===== */
+const q = new URLSearchParams(location.search);
+const nombre = (q.get("n") || "").trim();
+const cupos = parseInt(q.get("c"), 10);
+if (nombre) document.getElementById("quien").textContent = nombre;
+if (cupos > 0) {
+  document.getElementById("cupos").innerHTML =
+    "Hemos reservado <b>(" + cupos + ")</b> " + (cupos === 1 ? "cupo para ti" : "cupos para ustedes");
+}
+
+/* ===== Botones de WhatsApp ===== */
+let msg = "¡Hola! Confirmo mi asistencia a la boda de Leonel y María";
+if (nombre) msg += ". Invitado: " + nombre;
+if (cupos > 0) msg += " (" + cupos + " " + (cupos === 1 ? "persona" : "personas") + ")";
+msg += ".";
+for (const id in TELEFONOS) {
+  document.getElementById(id).href = "https://wa.me/" + TELEFONOS[id] + "?text=" + encodeURIComponent(msg);
+}
+
+/* ===== Abrir el sobre ===== */
+const audio = document.getElementById("cancion");
+const btnMusica = document.getElementById("musica");
+const sobreWrap = document.getElementById("abrir");
+let abierto = false;
+
+function abrir() {
+  if (abierto) return;
+  abierto = true;
+  audio.play().then(() => btnMusica.classList.add("sonando")).catch(() => {});
+  sobreWrap.classList.add("abierto");
+  document.getElementById("portada").classList.add("abriendo");
+  if (CANVA_URL) {
+    document.getElementById("propia").style.display = "none";
+    const f = document.getElementById("canva");
+    f.src = CANVA_URL; f.style.display = "block";
+  }
+  setTimeout(() => {
+    document.getElementById("portada").classList.add("fuera");
+    document.getElementById("invitacion").classList.add("visible");
+    btnMusica.classList.add("visible");
+    document.body.style.overflow = "";
+  }, 2100);
+}
+document.body.style.overflow = "hidden";
+sobreWrap.addEventListener("click", abrir);
+sobreWrap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
+
+btnMusica.addEventListener("click", () => {
+  if (audio.paused) { audio.play(); btnMusica.classList.add("sonando"); }
+  else { audio.pause(); btnMusica.classList.remove("sonando"); }
+});
+
+/* ===== Cuenta regresiva ===== */
+function tic() {
+  let t = Math.max(0, FECHA_BODA - new Date());
+  const d = Math.floor(t / 864e5); t -= d * 864e5;
+  const h = Math.floor(t / 36e5);  t -= h * 36e5;
+  const m = Math.floor(t / 6e4);   t -= m * 6e4;
+  const s = Math.floor(t / 1e3);
+  document.getElementById("d").textContent = d;
+  document.getElementById("h").textContent = String(h).padStart(2, "0");
+  document.getElementById("m").textContent = String(m).padStart(2, "0");
+  document.getElementById("s").textContent = String(s).padStart(2, "0");
+}
+tic(); setInterval(tic, 1000);
+</script>
+</body>
+</html>
