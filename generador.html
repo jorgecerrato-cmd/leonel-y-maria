@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generador de invitaciones · Leonel &amp; María</title>
+<meta name="claude:search" content="Generador de invitaciones de boda personalizadas. Se escribe el nombre del invitado y sus cupos, y la página crea un link propio con botones para enviarlo por WhatsApp, copiarlo o verlo. Guarda una lista de las invitaciones creadas.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/400.css">
@@ -91,8 +92,8 @@ h2{font-size:22px;margin:30px 0 10px}
       const t = document.createElement("span");
       t.textContent = it.n + " · " + it.c + (it.c === 1 ? " cupo" : " cupos");
       const b = document.createElement("button");
-      b.textContent = "Abrir";
-      b.onclick = () => { $("nombre").value = it.n; $("cupos").value = it.c; generar(); };
+      b.textContent = "Reenviar";
+      b.onclick = () => { $("nombre").value = it.n; $("cupos").value = it.c; generar(); $("resultado").scrollIntoView({behavior:"smooth", block:"center"}); };
       li.append(t, b); ul.append(li);
     });
   }
