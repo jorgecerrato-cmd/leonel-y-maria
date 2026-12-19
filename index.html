@@ -24,14 +24,16 @@
   --oro:#d9c79f;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--papel)}
 html,body{height:100%}
 body{
-  background:var(--papel);
+  background:transparent;
   color:var(--tinta);
   font-family:"Cormorant Garamond",Georgia,serif;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--papel) url("papel.jpg") center/cover no-repeat}
 .script{font-family:"Great Vibes",cursive;font-weight:400}
 
 /* ---------- PORTADA (SOBRE ABIERTO CON FOTO) ---------- */
@@ -42,6 +44,7 @@ body{
   background:
     radial-gradient(ellipse at 15% 25%,rgba(111,143,192,.13),transparent 55%),
     radial-gradient(ellipse at 85% 85%,rgba(107,122,79,.10),transparent 55%),
+    url("papel.jpg") center/cover no-repeat,
     var(--papel);
   transition:opacity 1s ease .9s, visibility 0s linear 1.9s;
   overflow:hidden;
